@@ -1,6 +1,13 @@
 const axios = require('axios');
 
-const LOG_API_URL = process.env.LOG_API_URL;
+// Console-level color tags for fallback output
+const LEVEL_TAG = {
+    debug: '\x1b[36m[DEBUG]\x1b[0m',
+    info:  '\x1b[32m[INFO]\x1b[0m',
+    warn:  '\x1b[33m[WARN]\x1b[0m',
+    error: '\x1b[31m[ERROR]\x1b[0m',
+    fatal: '\x1b[35m[FATAL]\x1b[0m',
+};
 
 // Normal Logging Function
 async function Log(stack, level, pkgCode, message) {
@@ -42,6 +49,15 @@ async function Log(stack, level, pkgCode, message) {
             return;
         }
 
+        const logApiUrl = process.env.LOG_API_URL;
+
+        // ── Fallback: print to console if LOG_API_URL is not configured ──
+        if (!logApiUrl) {
+            const tag = LEVEL_TAG[normalizedLevel] || `[${normalizedLevel.toUpperCase()}]`;
+            console.log(`${tag} [${normalizedStack}/${normalizedPkgCode}] ${message}`);
+            return;
+        }
+
         const payload = {
             stack: normalizedStack,
             level: normalizedLevel,
@@ -52,13 +68,14 @@ async function Log(stack, level, pkgCode, message) {
         const config = {
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${process.env.LOG_SERVICE_TOKEN || ''}`
+                'Authorization': `Bearer ${process.env.AUTH_TOKEN || ''}`
             }
         };
 
-        const response = await axios.post(LOG_API_URL, payload, config);
+        const response = await axios.post(logApiUrl, payload, config);
         
-        if (response.status !== 200) {
+        // 200 OK and 201 Created are both success statuses
+        if (response.status !== 200 && response.status !== 201) {
             console.error(`[Logger] Failed to send log: ${response.statusText}`);
         }
     } catch (error) {

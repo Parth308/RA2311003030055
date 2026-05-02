@@ -1,0 +1,20 @@
+{
+  "name": "afford-medical-hackathon",
+  "version": "1.0.0",
+  "description": "Vehicle Maintenance Scheduler + Campus Notification Microservices",
+  "private": true,
+  "scripts": {
+    "scheduler":      "node vehicle_maintence_scheduler/index.js",
+    "notifications":  "node notification_app_be/index.js",
+    "start":          "npm run scheduler && npm run notifications"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Parth",
+  "license": "ISC"
+}
