@@ -51,6 +51,12 @@ async function main() {
 
         // Also export as JSON for easy integration / screenshot evidence
         const output = JSON.stringify(result, null, 2);
+        
+        // Write the output to output.json
+        const fs = require('fs');
+        const path = require('path');
+        fs.writeFileSync(path.join(__dirname, 'output.json'), output, 'utf8');
+
         console.log('── JSON Output (for submission) ──────────────────────────────────\n');
         console.log(output);
         console.log('\n' + SEP);
